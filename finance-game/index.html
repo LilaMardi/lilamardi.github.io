@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101d32">
+<title>המרוץ לידע פיננסי – משחק לשיר</title>
+<style>
+:root{color-scheme:dark;--bg:#0d192b;--panel:#172a43;--panel2:#203752;--teal:#32d4c0;--gold:#f4c15d;--text:#f4f7fb;--muted:#b9c6d7;--green:#63d69a;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 5%,#203b5a 0,transparent 28%),var(--bg);font-family:Arial,"Noto Sans Hebrew",sans-serif;color:var(--text);padding:24px 14px}
+.wrap{max-width:760px;margin:auto}.hero{text-align:center;padding:18px 8px 22px}.tag{display:inline-block;border:1px solid #397e87;color:var(--teal);border-radius:999px;padding:6px 12px;font-size:13px}.hero h1{font-size:clamp(27px,6vw,42px);margin:14px 0 8px}.hero p{color:var(--muted);margin:0;line-height:1.6}
+.card{background:linear-gradient(145deg,#1b304b,#14263d);border:1px solid #2c4663;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 50px #0005}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.stat{background:#0f2035;border-radius:14px;padding:12px;text-align:center}.stat strong{display:block;font-size:25px;color:var(--teal)}.stat span{font-size:12px;color:var(--muted)}
+.progressline{height:8px;background:#0c1b2e;border-radius:99px;overflow:hidden;margin:8px 0 22px}.progressfill{height:100%;background:var(--teal);width:0;transition:width .25s}
+.topic{display:inline-block;color:#101d32;background:var(--gold);font-weight:bold;border-radius:8px;padding:6px 10px;font-size:13px;margin-bottom:13px}
+.question{font-size:clamp(20px,4vw,25px);line-height:1.5;margin:4px 0 20px}
+.answers{display:grid;gap:10px}.answer{width:100%;text-align:right;background:#203752;border:1px solid #3a5470;color:var(--text);border-radius:13px;padding:15px 16px;font-size:16px;line-height:1.45;cursor:pointer;transition:.15s}.answer:hover:not(:disabled){border-color:var(--teal);transform:translateY(-1px)}.answer:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.answer.selected{border:2px solid var(--teal);background:#17434a}.answer.correct{border:2px solid var(--green);background:#174333}.answer.incorrect{border:2px solid var(--red);background:#492b35}.answer:disabled{cursor:default;opacity:1}
+.feedback{margin-top:18px;padding:16px;border-radius:14px;background:#0f2035;line-height:1.65}.feedback.good{border-right:4px solid var(--green)}.feedback.bad{border-right:4px solid var(--red)}.feedback strong{display:block;margin-bottom:5px}
+.actions{display:flex;gap:10px;margin-top:20px}button.primary{flex:1;border:0;border-radius:13px;padding:15px 18px;background:var(--teal);color:#092033;font-size:17px;font-weight:bold;cursor:pointer}button.primary:disabled{opacity:.4;cursor:not-allowed}button.secondary{border:1px solid #54708e;border-radius:13px;padding:13px 17px;background:transparent;color:var(--text);font-size:15px;cursor:pointer}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 0}.result{text-align:center}.result .score{font-size:54px;font-weight:bold;color:var(--teal);margin:12px}.result h2{font-size:28px}.result p{color:var(--muted);line-height:1.7}.review{text-align:right;margin-top:22px}.review details{background:#0f2035;padding:12px 14px;border-radius:12px;margin:9px 0}.review summary{cursor:pointer;font-weight:bold}.review p{margin-bottom:0;color:var(--muted);line-height:1.6}
+footer{text-align:center;color:#8294aa;font-size:12px;margin:18px 0}
+@media(max-width:480px){body{padding:12px 10px}.stats{gap:7px}.stat{padding:10px 5px}.answer{padding:14px}.actions{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <span class="tag">🎮 משחק תרגול למבחן</span>
+    <h1>🏆 המרוץ לידע פיננסי</h1>
+    <p>15 שאלות, אתגר אחד: להבין את עולם הכסף.<br>עונים, בודקים ומקבלים הסבר אחרי כל שאלה.</p>
+  </header>
+  <main class="card" id="game" aria-live="polite">
+    <div class="stats">
+      <div class="stat"><strong id="score">0</strong><span>תשובות נכונות</span></div>
+      <div class="stat"><strong id="mistakes">0</strong><span>טעויות</span></div>
+      <div class="stat"><strong id="count">1/15</strong><span>שאלה</span></div>
+    </div>
+    <div class="progressline"><div class="progressfill" id="progress"></div></div>
+    <div id="stage"></div>
+  </main>
+  <footer>המשחק מבוסס על חומר הלימוד שסופק · בהצלחה במבחן, שיר! ✨</footer>
+</div>
+<script>
+const questions = [
+{topic:"ארבעת השימושים בכסף",q:"לפי תיאוריית ארבעת השקלים, לאן הולך השקל הראשון?",a:["לקניות ובילויים","להגנות כלכליות","לחיסכון לחופשה","לחשבונות הבית"],c:1,e:"קודם כול דואגים להגנות כלכליות: כסף נזיל למקרי חירום, ביטוחים, פנסיה והגנות משפטיות."},
+{topic:"כסף נזיל",q:"איזה מהבאים הוא דוגמה לכסף נזיל?",a:["דירה בבעלותך","מכונית","כסף זמין בחשבון הבנק","קרקע"],c:2,e:"כסף נזיל הוא כסף שאפשר להשתמש בו במהירות, כמו מזומן או כסף זמין בחשבון."},
+{topic:"הבנק",q:"איך הבנק מרוויח כסף מהפעילות הרגילה שלו?",a:["הוא מדפיס כסף","הוא משלם לחוסכים ריבית גבוהה וגובה מהלווים ריבית נמוכה","הוא משלם לחוסכים ריבית נמוכה וגובה מהלווים ריבית גבוהה","הוא מקבל כסף מהממשלה על כל לקוח"],c:2,e:"ההפרש בין הריבית שהבנק משלם לחוסכים לבין הריבית שהוא גובה מהלווים נקרא מרווח הריבית."},
+{topic:"אוברדראפט",q:"שיר הוציאה יותר כסף ממה שהיה לה בחשבון ונכנסה למינוס. מה בעצם קרה?",a:["הבנק נתן לה מתנה","היא לקחה הלוואה מהבנק","היא הרוויחה ריבית","הכסף שלה הפך לחיסכון"],c:1,e:"אוברדראפט הוא למעשה הלוואה מהבנק, שעליה משלמים ריבית. מינוס קבוע עלול להיות יקר במיוחד."},
+{topic:"אמצעי תשלום",q:"מה ההבדל המרכזי בין כרטיס אשראי לכרטיס דביט?",a:["בדביט החיוב מיידי, ובאשראי במועד מאוחר יותר","באשראי החיוב מיידי, ובדביט מאוחר יותר","אין שום הבדל","דביט מאפשר תמיד להיכנס למינוס"],c:0,e:"בכרטיס דביט הכסף יורד מהחשבון באופן מיידי. בכרטיס אשראי החיוב מתבצע במועד שנקבע."},
+{topic:"ריבית",q:"מהי ריבית חובה?",a:["ריבית שהבנק משלם לך על חיסכון","ריבית שמשלמים על הלוואה, אשראי או מינוס","עמלה על פתיחת חשבון","מס שמשלמים למדינה"],c:1,e:"ריבית חובה היא הריבית שאנחנו משלמים לבנק על אשראי או על מינוס. ריבית זכות היא הריבית שאנחנו מקבלים."},
+{topic:"תיק השקעות",q:"מהו תיק השקעות?",a:["רשימת הקניות החודשית","חשבון בנק שבו מקבלים משכורת בלבד","אוסף נכסים פיננסיים כמו מניות, אג״ח וקרנות סל","רשימת ההוצאות של המשפחה"],c:2,e:"תיק השקעות הוא אוסף של נכסים פיננסיים שמחזיקים ומנהלים יחד במטרה להגדיל הון ולפזר סיכונים."},
+{topic:"מניות",q:"כשאת קונה מניה של חברה, מה בעצם קנית?",a:["הלוואה שהחברה חייבת להחזיר לך","חלק קטן בבעלות על החברה","התחייבות של הממשלה","זכות לעבוד בחברה"],c:1,e:"מניה מייצגת חלק קטן בבעלות על חברה. לכן בעלת המניה הופכת לשותפה בחברה בהתאם לחלק שבידיה."},
+{topic:"הבורסה",q:"מה קובע את מחיר המניה בבורסה?",a:["מנכ״ל החברה בלבד","הממשלה","הבנק שבו קנית את המניה","המפגש בין הקונים למוכרים – היצע וביקוש"],c:3,e:"מחיר המניה משתנה בהתאם לביקוש ולהיצע. יותר קונים עשויים להעלות את המחיר, ויותר מוכרים עשויים להוריד אותו."},
+{topic:"מדדים וקרנות סל",q:"מה ההבדל בין מדד לבין קרן סל?",a:["מדד הוא כלי מדידה של קבוצת ניירות ערך; קרן סל היא השקעה שעוקבת אחר מדד או נכס","אין שום הבדל","קרן סל היא סוג של הלוואה","מדד הוא מניה של חברה אחת"],c:0,e:"מדד מציג ביצועים של קבוצת ניירות ערך. קרן סל מאפשרת להשקיע במוצר שעוקב אחר המדד."},
+{topic:"מינוף פיננסי",q:"דנה לוקחת הלוואה כדי להשקיע סכום גדול יותר. מה היא עושה?",a:["פיזור סיכונים","חיסכון פנסיוני","מינוף פיננסי","משיכת יתר בהכרח"],c:2,e:"מינוף הוא שימוש בכסף שאינו בבעלות המשקיעה כדי להגדיל השקעה. הוא עשוי להגדיל רווח, אבל גם הפסד."},
+{topic:"ריבית בנק ישראל ופריים",q:"אם ריבית בנק ישראל היא 4%, מה תהיה ריבית הפריים לפי הסיכום?",a:["2.5%","4%","5%","5.5%"],c:3,e:"לפי הסיכום, ריבית הפריים = ריבית בנק ישראל + 1.5 נקודות אחוז. לכן 4% + 1.5% = 5.5%."},
+{topic:"הכנסה אקטיבית ופסיבית",q:"מהי הכנסה פסיבית?",a:["כסף שמתקבל מעבודה יומיומית","הכנסה שאינה דורשת עבודה שוטפת באותה מידה","כסף שמקבלים רק מהבנק","הלוואה שלוקחים"],c:1,e:"הכנסה אקטיבית מתקבלת מעבודה או פעילות. הכנסה פסיבית אינה דורשת עבודה שוטפת באותה מידה."},
+{topic:"תוחלת",q:"מה מתארת תוחלת בהשקעה?",a:["את הרווח המובטח","את המחיר הנוכחי של המניה","את התוצאה הממוצעת הצפויה לפי ההסתברויות של התוצאות האפשריות","את הסכום שהבנק מבטיח להחזיר"],c:2,e:"תוחלת היא ערך ממוצע צפוי לפי ההסתברות של כל תוצאה. היא אינה מבטיחה שזו תהיה התוצאה בפועל."},
+{topic:"יישום",q:"יש לך כסף פנוי ואת רוצה לשבור תוכנית חיסכון כדי לקחת הלוואה להשקעה. מה כדאי לבדוק קודם?",a:["רק כמה כסף יהיה לי ביד","רק אם הבנק מסכים","רק כמה זמן לוקח לקבל את ההלוואה","קנסות ותנאי שבירה, עלות ההלוואה והתשואה הצפויה"],c:3,e:"לפני שבירת חיסכון או לקיחת הלוואה חשוב להשוות בין עלות ההלוואה, הריבית שמוותרים עליה בחיסכון והתשואה הצפויה."}
+];
+let index=0,score=0,mistakes=0,selected=null,answered=false;
+const $=id=>document.getElementById(id);
+function updateStats(){$("score").textContent=score;$("mistakes").textContent=mistakes;$("count").textContent=`${Math.min(index+1,15)}/15`;$("progress").style.width=`${(index+(answered?1:0))/15*100}%`;}
+function render(){
+ updateStats();
+ const q=questions[index];
+ $("stage").innerHTML=`<span class="topic">${q.topic}</span><h2 class="question">שאלה ${index+1}: ${q.q}</h2><div class="answers" id="answers"></div><div id="feedback"></div><div class="actions"><button class="primary" id="action" disabled>בדיקת תשובה</button></div><p class="hint">בחרי תשובה אחת. אחרי הבדיקה יופיע הסבר קצר.</p>`;
+ const answers=$("answers");
+ q.a.forEach((answer,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=`${["א","ב","ג","ד"][i]}. ${answer}`;b.addEventListener("click",()=>choose(i));answers.appendChild(b);});
+ $("action").addEventListener("click",advance);
+}
+function choose(i){if(answered)return;selected=i;[...$("answers").children].forEach((b,j)=>b.classList.toggle("selected",j===i));$("action").disabled=false;}
+function advance(){
+ const q=questions[index];
+ if(!answered){
+  answered=true;const good=selected===q.c;if(good)score++;else mistakes++;
+  [...$("answers").children].forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");else if(i===selected)b.classList.add("incorrect");});
+  $("feedback").innerHTML=`<div class="feedback ${good?"good":"bad"}"><strong>${good?"✓ כל הכבוד! תשובה נכונה.":"✕ לא הפעם — לומדים וממשיכים!"}</strong>${good?"":`התשובה הנכונה: <b>${q.a[q.c]}</b><br>`}${q.e}</div>`;
+  $("action").textContent=index===14?"לתוצאה הסופית 🏆":"לשאלה הבאה ←";updateStats();
+ }else if(index<14){index++;selected=null;answered=false;render();}else showResult();
+}
+function showResult(){
+ $("progress").style.width="100%";$("count").textContent="15/15";
+ const title=score>=13?"את מוכנה למבחן!":score>=10?"עבודה מצוינת!":"יש עוד כמה דברים שכדאי לתרגל.";
+ const emoji=score>=13?"🏆":score>=10?"🥇":score>=7?"👏":"💪";
+ $("stage").innerHTML=`<div class="result"><div style="font-size:52px">${emoji}</div><h2>כל הכבוד, שיר!</h2><div class="score">${score}/15</div><h2>${title}</h2><p>ענית נכון על ${score} שאלות וטעית ב-${mistakes} שאלות.</p><button class="primary" id="again">🔄 לשחק שוב</button></div><section class="review"><h3>📚 חזרה על כל השאלות</h3>${questions.map((q,i)=>`<details><summary>${i+1}. ${q.topic} — ${q.q}</summary><p><b>תשובה:</b> ${q.a[q.c]}<br>${q.e}</p></details>`).join("")}</section>`;
+ $("again").addEventListener("click",()=>{index=0;score=0;mistakes=0;selected=null;answered=false;render();});
+}
+render();
+</script>
+</body>
+</html>
